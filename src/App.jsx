@@ -1,173 +1,111 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
-import { ExternalLink, Mail, Download, ArrowRight } from "lucide-react";
-import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion } from "framer-motion";
+import { TypeAnimation } from "react-type-animation";
+import {
+  TbPlayerPlayFilled,
+  TbInfoCircle,
+  TbDownload,
+  TbChevronLeft,
+  TbChevronRight,
+  TbAward,
+  TbExternalLink,
+  TbBrandGithub,
+  TbBrandLinkedin,
+  TbMail,
+  TbPhone,
+  TbCode,
+  TbSparkles,
+  TbFlame,
+  TbUsers
+} from "react-icons/tb";
+import CinemaStage3D from "./components/CinemaStage3D";
+import ProfileGate from "./components/ProfileGate";
+import TiltPosterCard from "./components/TiltPosterCard";
+import ProjectModal from "./components/ProjectModal";
+import {
+  VIEWER_PROFILES,
+  SKILL_CARD_PALETTES,
+  CERT_BADGE_COLORS,
+  SEASON_THEMES
+} from "./data/storyChapters";
 
-// Animation Variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-};
+gsap.registerPlugin(ScrollTrigger);
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 }
-  }
-};
-
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.9 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } }
-};
-
-function Header({ activeSection, identity, navigation }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.classList.toggle("nav-open", menuOpen);
-    return () => document.body.classList.remove("nav-open");
-  }, [menuOpen]);
-
-  return (
-    <header className="site-header">
-      <nav className="nav-shell" aria-label="Primary navigation">
-        <a className="brand" href="#home" aria-label={`${identity.name} home`} onClick={() => setMenuOpen(false)}>
-          <span className="brand-mark">{identity.initials}</span>
-          <span>{identity.name}</span>
-        </a>
-
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((isOpen) => !isOpen)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
-        <div className="nav-links">
-          {navigation.map((item) => (
-            <a
-              key={item.href}
-              className={activeSection === item.href.slice(1) ? "active" : ""}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-      </nav>
-    </header>
-  );
+function getContactIcon(href) {
+  if (href.includes("github.com")) return <TbBrandGithub size={24} />;
+  if (href.includes("linkedin.com")) return <TbBrandLinkedin size={24} />;
+  if (href.includes("leetcode.com")) return <TbCode size={24} />;
+  if (href.startsWith("mailto:")) return <TbMail size={24} />;
+  if (href.startsWith("tel:")) return <TbPhone size={24} />;
+  return <TbExternalLink size={24} />;
 }
 
-function SectionHeading({ eyebrow, title }) {
-  return (
-    <motion.div 
-      className="section-heading"
-      variants={fadeInUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
-    >
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-    </motion.div>
-  );
-}
-
-function AnimatedStat({ stat }) {
-  const [displayValue, setDisplayValue] = useState("0");
-  const statRef = useRef(null);
-  const [hasAnimated, setHasAnimated] = useState(false);
-
-  useEffect(() => {
-    const element = statRef.current;
-    if (!element || hasAnimated) return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setHasAnimated(true);
-
-        const startTime = performance.now();
-        const duration = 1500;
-        const decimals = Number.isInteger(stat.value) ? 0 : 1;
-
-        const animate = (time) => {
-          const progress = Math.min((time - startTime) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setDisplayValue((stat.value * eased).toFixed(decimals));
-
-          if (progress < 1) requestAnimationFrame(animate);
-        };
-
-        requestAnimationFrame(animate);
-        observer.disconnect();
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [stat.value, hasAnimated]);
-
-  return (
-    <motion.span variants={scaleIn} ref={statRef}>
-      <strong>
-        {displayValue}
-        {stat.suffix}
-      </strong>
-      {stat.label}
-    </motion.span>
-  );
-}
-
-function App() {
+export default function App() {
   const [portfolio, setPortfolio] = useState(null);
-  const [loadError, setLoadError] = useState("");
   const [activeSection, setActiveSection] = useState("home");
   const [projectFilter, setProjectFilter] = useState("All");
-
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [activeProfile, setActiveProfile] = useState(() => {
+    try {
+      const savedId = sessionStorage.getItem("pkflix_profile");
+      return VIEWER_PROFILES.find((p) => p.id === savedId) || null;
+    } catch {
+      return null;
+    }
   });
+  const [showGate, setShowGate] = useState(() => {
+    try {
+      return !sessionStorage.getItem("pkflix_profile");
+    } catch {
+      return true;
+    }
+  });
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const rootRef = useRef(null);
+  const topRowRef = useRef(null);
+  const certRowRef = useRef(null);
 
   useEffect(() => {
-    const controller = new AbortController();
-
     async function loadPortfolio() {
       try {
-        const response = await fetch("/portfolio-data.json", { signal: controller.signal });
-        if (!response.ok) throw new Error("Portfolio data could not be loaded.");
-
-        const data = await response.json();
+        const res = await fetch("/portfolio-data.json");
+        const data = await res.json();
         setPortfolio(data);
-        document.title = `${data.identity.name} | ${data.identity.shortRole}`;
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setLoadError(error.message);
-        }
+        document.title = `${data.identity.name} | PKFLIX Portfolio`;
+      } catch (err) {
+        console.error("Failed to load portfolio data:", err);
       }
     }
-
     loadPortfolio();
-    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    if (!portfolio) return undefined;
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-    const pageSections = document.querySelectorAll("main section[id]");
+  useEffect(() => {
+    if (showGate) {
+      document.body.style.overflow = "hidden";
+    } else if (!selectedProject) {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      if (!selectedProject) {
+        document.body.style.overflow = "";
+      }
+    };
+  }, [showGate, selectedProject]);
+
+  useEffect(() => {
+    if (!portfolio) return undefined;
+    const sections = document.querySelectorAll("main section[id]");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -176,288 +114,587 @@ function App() {
           }
         });
       },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+      { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
     );
-
-    pageSections.forEach((section) => observer.observe(section));
+    sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, [portfolio]);
 
+  // GSAP Cinema entrance & ScrollTrigger row animations
+  useEffect(() => {
+    if (!portfolio || showGate) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-stagger", {
+        y: 36,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.11,
+        ease: "power3.out",
+        clearProps: "transform"
+      });
+
+      gsap.utils.toArray(".cinema-row-reveal").forEach((sectionEl) => {
+        gsap.from(sectionEl, {
+          y: 42,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 86%",
+            once: true
+          }
+        });
+      });
+
+      gsap.utils.toArray(".stat-number").forEach((el) => {
+        const target = parseFloat(el.dataset.target || "0");
+        const isDecimal = String(el.dataset.target).includes(".");
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: target,
+          duration: 1.4,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = isDecimal
+              ? counter.val.toFixed(1)
+              : Math.round(counter.val).toString();
+          }
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [portfolio, showGate]);
+
   const projectCategories = useMemo(() => {
     if (!portfolio) return ["All"];
-    return ["All", ...new Set(portfolio.projects.items.map((project) => project.category))];
+    return ["All", ...new Set(portfolio.projects.items.map((p) => p.category))];
   }, [portfolio]);
 
   const visibleProjects = useMemo(() => {
     if (!portfolio) return [];
     if (projectFilter === "All") return portfolio.projects.items;
-    return portfolio.projects.items.filter((project) => project.category === projectFilter);
+    return portfolio.projects.items.filter((p) => p.category === projectFilter);
   }, [portfolio, projectFilter]);
 
-  // Helper function to map generic icon strings or URLs to Lucide/React icons
-  const getSocialIcon = (url) => {
-    if (url.includes("github.com")) return <FaGithub size={20} />;
-    if (url.includes("linkedin.com")) return <FaLinkedin size={20} />;
-    if (url.includes("twitter.com") || url.includes("x.com")) return <FaTwitter size={20} />;
-    if (url.includes("mailto:")) return <Mail size={20} />;
-    return <ExternalLink size={20} />;
+  const handleSelectProfile = (profile) => {
+    setActiveProfile(profile);
+    setShowGate(false);
+    try {
+      sessionStorage.setItem("pkflix_profile", profile.id);
+    } catch {
+      // ignore storage errors
+    }
   };
 
-  if (loadError) {
-    return (
-      <main className="app-state" role="alert">
-        <p className="eyebrow">Unable to load</p>
-        <h1>Portfolio data is unavailable.</h1>
-        <p>{loadError}</p>
-      </main>
-    );
-  }
+  const scrollRow = (ref, dir) => {
+    if (!ref.current) return;
+    ref.current.scrollBy({
+      left: dir * 360,
+      behavior: "smooth"
+    });
+  };
 
   if (!portfolio) {
     return (
-      <main className="app-state" aria-live="polite">
-        <span className="loader" aria-hidden="true" />
-        <p>Loading portfolio...</p>
-      </main>
+      <div className="cinema-loader">
+        <div className="loader-n-bar" />
+        <span className="brand-wordmark">
+          PK<span className="brand-dot">FLIX</span>
+        </span>
+      </div>
     );
   }
 
-  const { identity, navigation, hero, profile, skills, projects, education, certifications, contact } = portfolio;
+  const {
+    identity,
+    navigation,
+    hero,
+    profile,
+    skills,
+    projects,
+    education,
+    certifications,
+    contact
+  } = portfolio;
+
+  const currentViewer = activeProfile || VIEWER_PROFILES[0];
+  const featuredProject = projects.items[0];
 
   return (
-    <>
-      <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />
-      <Header activeSection={activeSection} identity={identity} navigation={navigation} />
+    <div ref={rootRef} className="app-shell">
+      <div className="film-grain" aria-hidden="true" />
 
-      <main>
-        <section id="home" className="hero section-pad">
-          <motion.div 
-            className="hero-copy"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div variants={fadeInUp} className="status-line">
-              <span className="status-dot" aria-hidden="true" />
-              {identity.availability}
-            </motion.div>
-            <motion.p variants={fadeInUp} className="eyebrow">{identity.role}</motion.p>
-            <motion.h1 variants={fadeInUp}>{identity.name}</motion.h1>
-            <motion.p variants={fadeInUp} className="hero-lead">{hero.lead}</motion.p>
-            <motion.div variants={fadeInUp} className="hero-actions">
-              <a className="button primary" href="#projects">
-                {hero.primaryAction} <ArrowRight size={18} style={{marginLeft: '8px'}}/>
+      <AnimatePresence>
+        {showGate && (
+          <ProfileGate name={identity.name} onSelectProfile={handleSelectProfile} />
+        )}
+      </AnimatePresence>
+
+      {/* Top Streaming Navigation */}
+      <header className={`stream-nav ${isScrolled ? "scrolled" : ""}`}>
+        <div className="stream-nav-inner">
+          <div className="nav-left">
+            <a href="#home" className="brand-wordmark" aria-label="Home">
+              PK<span className="brand-dot">FLIX</span>
+            </a>
+            <nav className="nav-menu" aria-label="Primary">
+              <a href="#home" className={activeSection === "home" ? "active" : ""}>
+                Home
               </a>
-              <a className="button secondary" href={hero.resumeUrl} download>
-                {hero.secondaryAction} <Download size={18} style={{marginLeft: '8px'}}/>
-              </a>
-            </motion.div>
-            
-            <motion.div variants={staggerContainer} className="quick-facts" aria-label="Highlights">
-              {hero.stats.map((stat) => (
-                <AnimatedStat stat={stat} key={stat.label} />
-              ))}
-            </motion.div>
-          </motion.div>
-
-          <motion.figure 
-            className="hero-visual"
-            initial={{ opacity: 0, scale: 0.8, rotateY: 15 }}
-            animate={{ opacity: 1, scale: 1, rotateY: -5, rotateX: 5 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            aria-label={hero.visualLabel}
-          >
-            <img src={hero.visualUrl} alt={hero.visualAlt} />
-          </motion.figure>
-        </section>
-
-        <section id="profile" className="section-pad split-section">
-          <SectionHeading eyebrow={profile.eyebrow} title={profile.title} />
-          <motion.div 
-            className="profile-card"
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {profile.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </motion.div>
-        </section>
-
-        <section id="skills" className="section-pad">
-          <SectionHeading eyebrow={skills.eyebrow} title={skills.title} />
-          <motion.div 
-            className="skill-layout"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {skills.groups.map((group) => (
-              <motion.article variants={scaleIn} className="skill-group" key={group.title}>
-                <h3>{group.title}</h3>
-                <div className="skill-list">
-                  {group.items.map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
-        </section>
-
-        <section id="projects" className="section-pad project-section">
-          <SectionHeading eyebrow={projects.eyebrow} title={projects.title} />
-          
-          <motion.div 
-            className="project-filter"
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            aria-label="Filter projects"
-          >
-            {projectCategories.map((category) => (
-              <button
-                type="button"
-                className={projectFilter === category ? "active" : ""}
-                aria-pressed={projectFilter === category}
-                onClick={() => setProjectFilter(category)}
-                key={category}
-              >
-                {category}
-              </button>
-            ))}
-          </motion.div>
-
-          <motion.div 
-            className="project-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            key={projectFilter} // Re-animate on filter change
-          >
-            {visibleProjects.map((project) => (
-              <motion.article variants={fadeInUp} className="project-card" key={project.title}>
-                <div className="project-top">
-                  <span className={`project-tag ${project.tagTone}`}>{project.tag}</span>
-                  <span className="project-year">{project.year}</span>
-                </div>
-                <h3>{project.title}</h3>
-                <p>{project.summary}</p>
-                <ul>
-                  {project.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-                <div className="tech-row">
-                  {project.tech.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
-        </section>
-
-        <section id="education" className="section-pad">
-          <SectionHeading eyebrow={education.eyebrow} title={education.title} />
-          <motion.div 
-            className="timeline"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {education.items.map((item) => (
-              <motion.article variants={fadeInUp} className="timeline-item" key={item.school}>
-                <span className="timeline-dot" />
-                <div>
-                  <div className="education-meta">
-                    <p className="timeline-date">{item.date}</p>
-                    {item.status && <span className="completed-badge">{item.status}</span>}
-                  </div>
-                  <h3>{item.school}</h3>
-                  <p>{item.detail}</p>
-                  <strong>{item.result}</strong>
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
-        </section>
-
-        <section id="certifications" className="section-pad">
-          <SectionHeading eyebrow={certifications.eyebrow} title={certifications.title} />
-          <motion.div 
-            className="cert-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {certifications.items.map((cert) => {
-              const content = (
-                <>
-                  {cert.title}
-                  <span>{cert.year}</span>
-                </>
-              );
-
-              return cert.href ? (
-                <motion.a variants={scaleIn} className="cert-card" href={cert.href} target="_blank" rel="noreferrer" key={cert.title}>
-                  {content}
-                </motion.a>
-              ) : (
-                <motion.div variants={scaleIn} className="cert-card" key={cert.title}>
-                  {content}
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </section>
-
-        <section id="contact" className="section-pad">
-          <motion.div 
-            className="contact"
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            <div>
-              <p className="eyebrow">{contact.eyebrow}</p>
-              <h2>{contact.title}</h2>
-              <p>{identity.location}</p>
-            </div>
-
-            <div className="contact-actions">
-              {contact.links.map((link) => (
+              {navigation.map((item) => (
                 <a
-                  className="contact-link"
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                  key={link.href}
+                  key={item.href}
+                  href={item.href}
+                  className={activeSection === item.href.slice(1) ? "active" : ""}
                 >
-                  {getSocialIcon(link.href)}
-                  {link.label}
+                  {item.label}
                 </a>
               ))}
+            </nav>
+          </div>
+
+          <div className="nav-right">
+            <span className="live-status-pill">
+              <span className="live-dot" />
+              <span>Open to Hire</span>
+            </span>
+
+            <a className="nav-resume-btn" href={hero.resumeUrl} download>
+              <TbDownload size={16} />
+              <span>Resume</span>
+            </a>
+
+            <button
+              type="button"
+              className="viewer-switch-btn"
+              onClick={() => setShowGate(true)}
+              title="Switch Viewer Profile"
+              style={{ "--viewer-color": currentViewer.color }}
+            >
+              <TbUsers size={16} />
+              <span>{currentViewer.label}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* Hero Billboard */}
+        <section id="home" className="hero-billboard">
+          <CinemaStage3D />
+          <div className="hero-vignette-left" aria-hidden="true" />
+          <div className="hero-vignette-bottom" aria-hidden="true" />
+
+          <div className="container hero-stage-content">
+            <div className="hero-story-column">
+              <div
+                className="hero-stagger viewer-curated-tag"
+                style={{ "--tag-color": currentViewer.color }}
+              >
+                <TbFlame size={16} />
+                <span>{currentViewer.bannerNote}</span>
+              </div>
+
+              <div className="hero-stagger hero-series-label">
+                <span className="n-badge">P</span>
+                <span>ORIGINAL ENGINEERING SERIES • {identity.location.toUpperCase()}</span>
+              </div>
+
+              <h1 className="hero-stagger hero-display-name">{identity.name}</h1>
+
+              <div className="hero-stagger hero-role-typewriter">
+                <TypeAnimation
+                  sequence={[
+                    identity.role,
+                    1800,
+                    identity.shortRole,
+                    1800,
+                    "AI & Medical Imaging Builder",
+                    1800,
+                    "Problem Solver • 50+ LeetCode",
+                    1800
+                  ]}
+                  wrapper="span"
+                  speed={48}
+                  repeat={Infinity}
+                />
+              </div>
+
+              <div className="hero-stagger hero-meta-strip">
+                <span className="match-score">99% Match</span>
+                <span className="meta-year">2026</span>
+                <span className="meta-box">B.TECH CSE</span>
+                <span className="meta-box">8.8 CGPA</span>
+                <span className="meta-box">4K HDR</span>
+              </div>
+
+              <p className="hero-stagger hero-synopsis">{hero.lead}</p>
+
+              <div className="hero-stagger hero-cta-group">
+                <button
+                  type="button"
+                  className="btn-cinema-play"
+                  onClick={() => setSelectedProject(featuredProject)}
+                >
+                  <TbPlayerPlayFilled size={20} />
+                  <span>Play Featured Work</span>
+                </button>
+
+                <a className="btn-cinema-info" href="#profile">
+                  <TbInfoCircle size={20} />
+                  <span>Origin Story</span>
+                </a>
+
+                <a className="btn-cinema-outline" href={hero.resumeUrl} download>
+                  <TbDownload size={18} />
+                  <span>{hero.secondaryAction}</span>
+                </a>
+              </div>
+
+              <div className="hero-stagger hero-telemetry-bar">
+                {hero.stats.map((stat, idx) => {
+                  const colors = ["#E50914", "#F59E0B", "#10B981"];
+                  return (
+                    <div
+                      className="telemetry-stat"
+                      key={stat.label}
+                      style={{ "--stat-accent": colors[idx % colors.length] }}
+                    >
+                      <div className="telemetry-value">
+                        <span className="stat-number" data-target={stat.value}>
+                          {stat.value}
+                        </span>
+                        <span>{stat.suffix}</span>
+                      </div>
+                      <div className="telemetry-label">{stat.label}</div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </motion.div>
+          </div>
+        </section>
+
+        {/* Row 1: Featured Originals (Projects) */}
+        <section id="projects" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="row-header">
+              <div>
+                <span className="row-eyebrow">
+                  <TbSparkles size={15} /> {projects.eyebrow}
+                </span>
+                <h2 className="row-title">{projects.title}</h2>
+              </div>
+
+              <div className="genre-filter-bar" role="tablist" aria-label="Filter projects by genre">
+                {projectCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={projectFilter === cat}
+                    className={`genre-pill ${projectFilter === cat ? "active" : ""}`}
+                    onClick={() => setProjectFilter(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="originals-grid">
+              {visibleProjects.map((project) => (
+                <TiltPosterCard
+                  key={project.title}
+                  project={project}
+                  onInspect={setSelectedProject}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Row 2: Top 4 Tech Stacks Today (Netflix Numbered Carousel) */}
+        <section id="skills" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="row-header">
+              <div>
+                <span className="row-eyebrow">{skills.eyebrow} • TOP 4 TODAY</span>
+                <h2 className="row-title">{skills.title}</h2>
+              </div>
+
+              <div className="carousel-controls">
+                <button
+                  type="button"
+                  className="paddle-btn"
+                  aria-label="Scroll skills left"
+                  onClick={() => scrollRow(topRowRef, -1)}
+                >
+                  <TbChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  className="paddle-btn"
+                  aria-label="Scroll skills right"
+                  onClick={() => scrollRow(topRowRef, 1)}
+                >
+                  <TbChevronRight size={22} />
+                </button>
+              </div>
+            </div>
+
+            <div ref={topRowRef} className="top-row-scroller">
+              {skills.groups.map((group, idx) => {
+                const palette = SKILL_CARD_PALETTES[idx % SKILL_CARD_PALETTES.length];
+                return (
+                  <motion.div
+                    key={group.title}
+                    className="top-rank-item"
+                    whileHover={{ y: -8 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <span className="giant-rank-num" aria-hidden="true">
+                      {idx + 1}
+                    </span>
+                    <div
+                      className="top-skill-card"
+                      style={{
+                        background: palette.gradient,
+                        "--skill-accent": palette.accent,
+                        "--skill-glow": palette.glow
+                      }}
+                    >
+                      <div className="skill-card-top">
+                        <span className="skill-tagline">{palette.tagline}</span>
+                        <h3>{group.title}</h3>
+                      </div>
+                      <div className="skill-pill-wrap">
+                        {group.items.map((item) => (
+                          <span className="skill-chip" key={item}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Row 3: Origin Story (Profile + Seasons / Education) */}
+        <section id="profile" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="story-feature-box">
+              <div className="story-feature-left">
+                <span className="row-eyebrow">{profile.eyebrow} • DIRECTOR&apos;S CUT</span>
+                <h2 className="story-headline">{profile.title}</h2>
+                {profile.paragraphs.map((para, i) => (
+                  <p className="story-paragraph" key={i}>
+                    {para}
+                  </p>
+                ))}
+                <div className="story-footer-badges">
+                  <span className="story-badge crimson">{identity.availability}</span>
+                  <span className="story-badge gold">{identity.location}</span>
+                </div>
+              </div>
+
+              <div className="story-feature-visual">
+                <img src={hero.visualUrl} alt={hero.visualAlt} className="story-artwork-img" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="education" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="row-header">
+              <div>
+                <span className="row-eyebrow">{education.eyebrow} • SEASONS 1 – 3</span>
+                <h2 className="row-title">{education.title}</h2>
+              </div>
+            </div>
+
+            <div className="seasons-grid">
+              {education.items.map((item, idx) => {
+                const theme = SEASON_THEMES[idx % SEASON_THEMES.length];
+                return (
+                  <motion.article
+                    key={item.school}
+                    className="season-card"
+                    whileHover={{ y: -6 }}
+                    style={{ "--season-color": theme.color }}
+                  >
+                    <div className="season-top-bar">
+                      <span className="season-label">{theme.season}</span>
+                      <span className="season-date">{item.date}</span>
+                    </div>
+
+                    <div className="season-badge-line">
+                      <span className="season-status">{item.status || theme.badge}</span>
+                      <span className="season-result">{item.result}</span>
+                    </div>
+
+                    <h3 className="season-school">{item.school}</h3>
+                    <p className="season-degree">{item.detail}</p>
+                    <p className="season-synopsis">{theme.synopsis}</p>
+
+                    <div className="season-progress-track">
+                      <div className="season-progress-fill" />
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Row 4: Critically Acclaimed Certifications */}
+        <section id="certifications" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="row-header">
+              <div>
+                <span className="row-eyebrow">
+                  <TbAward size={16} /> {certifications.eyebrow}
+                </span>
+                <h2 className="row-title">{certifications.title}</h2>
+              </div>
+
+              <div className="carousel-controls">
+                <button
+                  type="button"
+                  className="paddle-btn"
+                  aria-label="Scroll certifications left"
+                  onClick={() => scrollRow(certRowRef, -1)}
+                >
+                  <TbChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  className="paddle-btn"
+                  aria-label="Scroll certifications right"
+                  onClick={() => scrollRow(certRowRef, 1)}
+                >
+                  <TbChevronRight size={22} />
+                </button>
+              </div>
+            </div>
+
+            <div ref={certRowRef} className="cert-carousel">
+              {certifications.items.map((cert, idx) => {
+                const color = CERT_BADGE_COLORS[idx % CERT_BADGE_COLORS.length];
+                const body = (
+                  <>
+                    <div className="cert-ribbon" />
+                    <div className="cert-top-meta">
+                      <span className="cert-year-tag">{cert.year}</span>
+                      <TbAward size={22} style={{ color }} />
+                    </div>
+                    <h3 className="cert-name">{cert.title}</h3>
+                    <div className="cert-action-hint">
+                      {cert.href ? (
+                        <>
+                          <span>Verify Credential</span>
+                          <TbExternalLink size={15} />
+                        </>
+                      ) : (
+                        <span>Verified Milestone</span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                return cert.href ? (
+                  <motion.a
+                    key={cert.title}
+                    href={cert.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="award-card clickable"
+                    style={{ "--award-color": color }}
+                    whileHover={{ y: -6, scale: 1.02 }}
+                  >
+                    {body}
+                  </motion.a>
+                ) : (
+                  <motion.div
+                    key={cert.title}
+                    className="award-card"
+                    style={{ "--award-color": color }}
+                    whileHover={{ y: -6 }}
+                  >
+                    {body}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Row 5: Studio Credits & Contact */}
+        <section id="contact" className="stream-section cinema-row-reveal">
+          <div className="container">
+            <div className="credits-stage">
+              <div className="credits-header">
+                <span className="row-eyebrow">{contact.eyebrow} • END CREDITS</span>
+                <h2 className="credits-title">{contact.title}</h2>
+                <p className="credits-sub">
+                  {identity.availability} • {identity.location}
+                </p>
+              </div>
+
+              <div className="credits-links-grid">
+                {contact.links.map((link, idx) => {
+                  const palette = ["#E50914", "#F59E0B", "#10B981", "#FF5E3A", "#F43F5E"];
+                  const accent = palette[idx % palette.length];
+                  const isExternal = link.href.startsWith("http");
+                  return (
+                    <motion.a
+                      key={link.href}
+                      href={link.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noreferrer" : undefined}
+                      className="credit-link-card"
+                      style={{ "--credit-accent": accent }}
+                      whileHover={{ y: -5, scale: 1.02 }}
+                    >
+                      <span className="credit-icon-box">{getContactIcon(link.href)}</span>
+                      <span className="credit-label">{link.label}</span>
+                      <TbExternalLink size={16} className="credit-arrow" />
+                    </motion.a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <p>
-          &copy; {new Date().getFullYear()} {identity.name}. {portfolio.footerText}
-        </p>
+      <footer className="cinema-footer">
+        <div className="container footer-inner">
+          <span className="brand-wordmark">
+            PK<span className="brand-dot">FLIX</span>
+          </span>
+          <p>
+            &copy; {new Date().getFullYear()} {identity.name}. {portfolio.footerText}
+          </p>
+        </div>
       </footer>
-    </>
+
+      <AnimatePresence>
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
-
-export default App;
