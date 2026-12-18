@@ -22,6 +22,7 @@ import {
 } from "react-icons/tb";
 import portfolioData from "./portfolio-data.json";
 import CinemaStage3D from "./components/CinemaStage3D";
+import HeroPortraitMorph from "./components/HeroPortraitMorph";
 import ProfileGate from "./components/ProfileGate";
 import TiltPosterCard from "./components/TiltPosterCard";
 import ProjectModal from "./components/ProjectModal";
@@ -306,7 +307,7 @@ export default function App() {
           <div className="hero-vignette-left" aria-hidden="true" />
           <div className="hero-vignette-bottom" aria-hidden="true" />
 
-          <div className="container hero-stage-content">
+          <div className="container hero-stage-content hero-split-layout">
             <div className="hero-story-column">
               <div
                 className="hero-stagger viewer-curated-tag"
@@ -409,6 +410,13 @@ export default function App() {
                   <div className="telemetry-label">Featured Originals</div>
                 </div>
               </div>
+            </div>
+
+            <div className="hero-stagger hero-portrait-column">
+              <HeroPortraitMorph
+                name={identity.name}
+                photoUrl={hero.visualUrl || identity.profileImage}
+              />
             </div>
           </div>
         </section>
