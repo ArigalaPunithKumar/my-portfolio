@@ -1609,6 +1609,12 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .story-feature-visual {
+    max-width: 360px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
   .gate-profiles {
     grid-template-columns: 1fr;
     max-width: 340px;
