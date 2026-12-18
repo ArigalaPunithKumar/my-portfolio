@@ -155,27 +155,27 @@ export const PROJECT_THEMES = {
 
 export const SKILL_CARD_PALETTES = [
   {
-    accent: "#E50914",
-    glow: "rgba(229, 9, 20, 0.38)",
-    gradient: "linear-gradient(145deg, #2b090c 0%, #16090b 100%)",
+    accent: "#FF3B5C",
+    glow: "rgba(255, 59, 92, 0.44)",
+    gradient: "linear-gradient(145deg, #4b1224 0%, #2a0d1c 100%)",
     tagline: "Core Syntax & Logic"
   },
   {
-    accent: "#F59E0B",
-    glow: "rgba(245, 158, 11, 0.36)",
-    gradient: "linear-gradient(145deg, #291c05 0%, #151006 100%)",
+    accent: "#FBBF24",
+    glow: "rgba(251, 191, 36, 0.42)",
+    gradient: "linear-gradient(145deg, #4d3209 0%, #2c190c 100%)",
     tagline: "Interactive Interfaces"
   },
   {
     accent: "#10B981",
-    glow: "rgba(16, 185, 129, 0.36)",
-    gradient: "linear-gradient(145deg, #06251b 0%, #091410 100%)",
+    glow: "rgba(16, 185, 129, 0.42)",
+    gradient: "linear-gradient(145deg, #0b3f2e 0%, #0f2523 100%)",
     tagline: "Data & APIs"
   },
   {
-    accent: "#F43F5E",
-    glow: "rgba(244, 63, 94, 0.38)",
-    gradient: "linear-gradient(145deg, #2d0914 0%, #15080d 100%)",
+    accent: "#E879F9",
+    glow: "rgba(232, 121, 249, 0.44)",
+    gradient: "linear-gradient(145deg, #43144d 0%, #241033 100%)",
     tagline: "Engineering Foundations"
   }
 ];

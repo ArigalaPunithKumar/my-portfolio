@@ -50,9 +50,10 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("home");
   const [projectFilter, setProjectFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
+  const [autoSpeakTrigger, setAutoSpeakTrigger] = useState(0);
   const [activeProfile, setActiveProfile] = useState(() => {
     try {
-      const savedId = sessionStorage.getItem("pkflix_profile");
+      const savedId = sessionStorage.getItem("portfolio_viewer_profile");
       return VIEWER_PROFILES.find((p) => p.id === savedId) || null;
     } catch {
       return null;
@@ -60,7 +61,7 @@ export default function App() {
   });
   const [showGate, setShowGate] = useState(() => {
     try {
-      return !sessionStorage.getItem("pkflix_profile");
+      return !sessionStorage.getItem("portfolio_viewer_profile");
     } catch {
       return true;
     }
@@ -72,7 +73,7 @@ export default function App() {
   const certRowRef = useRef(null);
 
   useEffect(() => {
-    document.title = `${portfolioData.identity.name} | PKFLIX Portfolio`;
+    document.title = `${portfolioData.identity.name} | Developer Portfolio`;
     const controller = new AbortController();
 
     fetch("/portfolio-data.json", { signal: controller.signal })
@@ -148,7 +149,7 @@ export default function App() {
         y: 36,
         opacity: 0,
         duration: 0.85,
-        stagger: 0.11,
+        stagger: 0.1,
         ease: "power3.out",
         clearProps: "transform"
       });
@@ -212,8 +213,9 @@ export default function App() {
   const handleSelectProfile = (profile) => {
     setActiveProfile(profile);
     setShowGate(false);
+    setAutoSpeakTrigger((n) => n + 1);
     try {
-      sessionStorage.setItem("pkflix_profile", profile.id);
+      sessionStorage.setItem("portfolio_viewer_profile", profile.id);
     } catch {
       // ignore storage errors
     }
@@ -240,10 +242,11 @@ export default function App() {
 
   const currentViewer = activeProfile || VIEWER_PROFILES[0];
   const featuredProject = projects.items[0];
-  const statColors = ["#E50914", "#F59E0B", "#10B981"];
+  const statColors = ["#FF3B5C", "#FBBF24", "#10B981"];
 
   return (
     <div ref={rootRef} className="app-shell">
+      <div className="colorful-aurora-bg" aria-hidden="true" />
       <div className="film-grain" aria-hidden="true" />
 
       <AnimatePresence>
@@ -257,7 +260,8 @@ export default function App() {
         <div className="stream-nav-inner">
           <div className="nav-left">
             <a href="#home" className="brand-wordmark" aria-label="Home">
-              PK<span className="brand-dot">FLIX</span>
+              <span className="brand-badge-pk">{identity.initials}</span>
+              <span>{identity.name}</span>
             </a>
             <nav className="nav-menu" aria-label="Primary">
               <a href="#home" className={activeSection === "home" ? "active" : ""}>
@@ -301,7 +305,7 @@ export default function App() {
       </header>
 
       <main>
-        {/* Hero Billboard */}
+        {/* Hero Billboard with Single Top Full-Body Voice Animation */}
         <section id="home" className="hero-billboard">
           <CinemaStage3D />
           <div className="hero-vignette-left" aria-hidden="true" />
@@ -319,7 +323,7 @@ export default function App() {
 
               <div className="hero-stagger hero-series-label">
                 <span className="n-badge">P</span>
-                <span>ORIGINAL ENGINEERING SERIES • {identity.location.toUpperCase()}</span>
+                <span>INTERACTIVE PORTFOLIO • {identity.location.toUpperCase()}</span>
               </div>
 
               <h1 className="hero-stagger hero-display-name">{identity.name}</h1>
@@ -327,9 +331,9 @@ export default function App() {
               <div className="hero-stagger hero-role-typewriter">
                 <TypeAnimation
                   sequence={[
-                    identity.role,
+                    "I am a Full-Stack Developer",
                     1800,
-                    "Full-Stack Web Architect",
+                    identity.role,
                     1800,
                     "AI & Medical Imaging Builder",
                     1800,
@@ -347,7 +351,7 @@ export default function App() {
                 <span className="meta-year">2026</span>
                 <span className="meta-box">B.TECH CSE</span>
                 <span className="meta-box">8.9 CGPA</span>
-                <span className="meta-box">4K HDR</span>
+                <span className="meta-box">3D + VOICE</span>
               </div>
 
               <p className="hero-stagger hero-synopsis">{hero.lead}</p>
@@ -416,13 +420,16 @@ export default function App() {
               <HeroPortraitMorph
                 name={identity.name}
                 photoUrl={hero.visualUrl || identity.profileImage}
+                skills={skills}
+                projects={projects}
+                autoSpeakTrigger={autoSpeakTrigger}
               />
             </div>
           </div>
         </section>
 
         {/* Row 1: Featured Originals (Projects) */}
-        <section id="projects" className="stream-section cinema-row-reveal">
+        <section id="projects" className="stream-section color-band-sunset cinema-row-reveal">
           <div className="container">
             <div className="row-header">
               <div>
@@ -460,8 +467,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Row 2: Top 4 Tech Stacks Today (Netflix Numbered Carousel) */}
-        <section id="skills" className="stream-section cinema-row-reveal">
+        {/* Row 2: Top 4 Tech Stacks Today (3D Numbered Carousel) */}
+        <section id="skills" className="stream-section color-band-emerald cinema-row-reveal">
           <div className="container">
             <div className="row-header">
               <div>
@@ -495,8 +502,8 @@ export default function App() {
                 return (
                   <motion.div
                     key={group.title}
-                    className="top-rank-item"
-                    whileHover={{ y: -8 }}
+                    className="top-rank-item card-3d-tilt"
+                    whileHover={{ y: -10, rotateX: 4, rotateY: -4 }}
                     transition={{ duration: 0.25 }}
                   >
                     <span className="giant-rank-num" aria-hidden="true">
@@ -529,8 +536,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Row 3: Origin Story (Profile + Seasons / Education) */}
-        <section id="profile" className="stream-section cinema-row-reveal">
+        {/* Row 3: Origin Story (Engineering Visual — No Duplicate Photo) */}
+        <section id="profile" className="stream-section color-band-berry cinema-row-reveal">
           <div className="container">
             <div className="story-feature-box">
               <div className="story-feature-left">
@@ -547,22 +554,27 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="story-feature-visual">
+              <motion.div
+                className="story-feature-visual"
+                whileHover={{ rotateY: -6, rotateX: 4, scale: 1.02 }}
+                transition={{ duration: 0.3 }}
+              >
                 <img
-                  src={hero.visualUrl || identity.profileImage}
-                  alt={hero.visualAlt || identity.name}
+                  src="/assets/portfolio-visual.svg"
+                  alt="Architecture, full-stack, and AI engineering visual summary"
                   className="story-artwork-img"
                 />
                 <div className="story-visual-caption">
                   <span className="caption-dot" />
-                  <span>{hero.visualLabel || "Creator Spotlight"}</span>
+                  <span>FULL-STACK &amp; AI ENGINEERING ARCHITECTURE</span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
 
-        <section id="education" className="stream-section cinema-row-reveal">
+        {/* Education Seasons */}
+        <section id="education" className="stream-section color-band-gold cinema-row-reveal">
           <div className="container">
             <div className="row-header">
               <div>
@@ -577,8 +589,8 @@ export default function App() {
                 return (
                   <motion.article
                     key={item.school}
-                    className="season-card"
-                    whileHover={{ y: -6 }}
+                    className="season-card card-3d-tilt"
+                    whileHover={{ y: -8, rotateX: 4, rotateY: 4 }}
                     style={{ "--season-color": theme.color }}
                   >
                     <div className="season-top-bar">
@@ -606,7 +618,7 @@ export default function App() {
         </section>
 
         {/* Row 4: Critically Acclaimed Certifications */}
-        <section id="certifications" className="stream-section cinema-row-reveal">
+        <section id="certifications" className="stream-section color-band-sunset cinema-row-reveal">
           <div className="container">
             <div className="row-header">
               <div>
@@ -666,18 +678,18 @@ export default function App() {
                     href={cert.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="award-card clickable"
+                    className="award-card clickable card-3d-tilt"
                     style={{ "--award-color": color }}
-                    whileHover={{ y: -6, scale: 1.02 }}
+                    whileHover={{ y: -8, rotateX: 5, rotateY: -4, scale: 1.02 }}
                   >
                     {body}
                   </motion.a>
                 ) : (
                   <motion.div
                     key={cert.title}
-                    className="award-card"
+                    className="award-card card-3d-tilt"
                     style={{ "--award-color": color }}
-                    whileHover={{ y: -6 }}
+                    whileHover={{ y: -8, rotateX: 5, rotateY: -4 }}
                   >
                     {body}
                   </motion.div>
@@ -688,7 +700,7 @@ export default function App() {
         </section>
 
         {/* Row 5: Studio Credits & Contact */}
-        <section id="contact" className="stream-section cinema-row-reveal">
+        <section id="contact" className="stream-section color-band-berry cinema-row-reveal">
           <div className="container">
             <div className="credits-stage">
               <div className="credits-header">
@@ -701,7 +713,7 @@ export default function App() {
 
               <div className="credits-links-grid">
                 {contact.links.map((link, idx) => {
-                  const palette = ["#E50914", "#F59E0B", "#10B981", "#FF5E3A", "#F43F5E"];
+                  const palette = ["#FF3B5C", "#FBBF24", "#10B981", "#FF6B35", "#E879F9"];
                   const accent = palette[idx % palette.length];
                   const isExternal = link.href.startsWith("http");
                   return (
@@ -712,7 +724,7 @@ export default function App() {
                       rel={isExternal ? "noreferrer" : undefined}
                       className="credit-link-card"
                       style={{ "--credit-accent": accent }}
-                      whileHover={{ y: -5, scale: 1.02 }}
+                      whileHover={{ y: -6, scale: 1.02 }}
                     >
                       <span className="credit-icon-box">{getContactIcon(link.href)}</span>
                       <span className="credit-label">{link.label}</span>
@@ -729,7 +741,8 @@ export default function App() {
       <footer className="cinema-footer">
         <div className="container footer-inner">
           <span className="brand-wordmark">
-            PK<span className="brand-dot">FLIX</span>
+            <span className="brand-badge-pk">{identity.initials}</span>
+            <span>{identity.name}</span>
           </span>
           <p>
             &copy; {new Date().getFullYear()} {identity.name}. {portfolio.footerText}

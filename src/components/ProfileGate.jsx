@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { TbPlayerPlayFilled, TbUserCheck, TbCode, TbCompass } from "react-icons/tb";
+import { TbPlayerPlayFilled, TbUserCheck, TbCode, TbCompass, TbVolume } from "react-icons/tb";
 import { VIEWER_PROFILES } from "../data/storyChapters";
 
 const ICON_MAP = {
@@ -10,8 +10,8 @@ const ICON_MAP = {
 };
 
 /**
- * Netflix-style "Who's Watching?" viewer selection screen.
- * Allows visitors to tailor the hero spotlight note or skip straight in.
+ * Interactive viewer selection screen.
+ * Choosing a viewer option also serves as a clean browser gesture to trigger the voice intro.
  */
 export default function ProfileGate({ name, onSelectProfile }) {
   return (
@@ -23,9 +23,10 @@ export default function ProfileGate({ name, onSelectProfile }) {
     >
       <div className="gate-top-ribbon">
         <span className="brand-wordmark">
-          PK<span className="brand-dot">FLIX</span>
+          <span className="brand-badge-pk">PK</span>
+          <span>{name}</span>
         </span>
-        <span className="gate-edition">PORTFOLIO EDITION • 2026</span>
+        <span className="gate-edition">INTERACTIVE 3D PORTFOLIO • 2026</span>
       </div>
 
       <motion.div
@@ -34,8 +35,8 @@ export default function ProfileGate({ name, onSelectProfile }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="gate-kicker">NOW STREAMING: {name.toUpperCase()}</p>
-        <h1 className="gate-title">Who&apos;s watching today?</h1>
+        <p className="gate-kicker">WELCOME TO MY PORTFOLIO</p>
+        <h1 className="gate-title">Choose your viewing experience</h1>
 
         <div className="gate-profiles">
           {VIEWER_PROFILES.map((profile, idx) => {
@@ -70,7 +71,8 @@ export default function ProfileGate({ name, onSelectProfile }) {
           onClick={() => onSelectProfile(VIEWER_PROFILES[0])}
         >
           <TbPlayerPlayFilled size={16} />
-          <span>Enter Theater Directly</span>
+          <span>Enter With Voice Intro</span>
+          <TbVolume size={17} />
         </button>
       </motion.div>
     </motion.div>

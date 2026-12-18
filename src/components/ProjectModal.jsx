@@ -69,7 +69,7 @@ export default function ProjectModal({ project, onClose }) {
           <div className="modal-hero-vignette" />
           <div className="modal-hero-overlay">
             <span className="poster-original-badge">
-              <TbSparkles size={14} /> PKFLIX ORIGINAL PRODUCTION
+              <TbSparkles size={14} /> FEATURED PRODUCTION
             </span>
             <h2 id="modal-project-title" className="modal-title">{project.title}</h2>
             <div className="modal-meta">

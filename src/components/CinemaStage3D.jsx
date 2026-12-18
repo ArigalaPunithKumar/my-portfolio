@@ -2,23 +2,23 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 /**
- * Interactive WebGL 3D cinema stage powered by Three.js.
- * Renders floating vibrant geometric artifacts and warm cinema embers
- * that smoothly respond to cursor parallax.
+ * Interactive colorful WebGL 3D stage powered by Three.js.
+ * Renders multi-hued 3D geometric sculptures, orbiting rings, and colorful particles
+ * that respond smoothly to pointer parallax.
  */
 export default function CinemaStage3D() {
   const mountRef = useRef(null);
 
   useEffect(() => {
     const container = mountRef.current;
-    if (!container) return;
+    if (!container) return undefined;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 100);
-    camera.position.z = 11;
+    const camera = new THREE.PerspectiveCamera(54, width / height, 0.1, 100);
+    camera.position.z = 11.5;
 
     let renderer;
     try {
@@ -39,83 +39,97 @@ export default function CinemaStage3D() {
     const group = new THREE.Group();
     scene.add(group);
 
-    // Warm vibrant cinema lights (crimson, gold, emerald)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambient);
+    // Rich colorful studio lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
 
-    const crimsonLight = new THREE.PointLight(0xe50914, 38, 30);
-    crimsonLight.position.set(5, 4, 6);
+    const crimsonLight = new THREE.PointLight(0xff3b5c, 48, 34);
+    crimsonLight.position.set(5, 5, 6);
     scene.add(crimsonLight);
 
-    const goldLight = new THREE.PointLight(0xf59e0b, 30, 30);
-    goldLight.position.set(-6, -3, 5);
+    const goldLight = new THREE.PointLight(0xfbbf24, 42, 34);
+    goldLight.position.set(-6, -2, 6);
     scene.add(goldLight);
 
-    const emeraldLight = new THREE.PointLight(0x10b981, 22, 28);
-    emeraldLight.position.set(2, -5, 4);
+    const emeraldLight = new THREE.PointLight(0x10b981, 36, 32);
+    emeraldLight.position.set(1, -5, 5);
     scene.add(emeraldLight);
 
-    // Hero 3D sculptural artifacts on the right side of the stage
-    const primaryGeo = new THREE.TorusKnotGeometry(1.75, 0.42, 140, 24);
-    const primaryMat = new THREE.MeshStandardMaterial({
-      color: 0xe50914,
-      emissive: 0x45060b,
-      roughness: 0.25,
-      metalness: 0.72,
-      wireframe: false
-    });
-    const primaryMesh = new THREE.Mesh(primaryGeo, primaryMat);
-    primaryMesh.position.set(3.4, 0.3, -0.5);
-    group.add(primaryMesh);
+    const magentaLight = new THREE.PointLight(0xe879f9, 30, 30);
+    magentaLight.position.set(-4, 5, 4);
+    scene.add(magentaLight);
 
-    const cageGeo = new THREE.IcosahedronGeometry(2.85, 1);
-    const cageMat = new THREE.MeshBasicMaterial({
-      color: 0xf59e0b,
+    // Vibrant 3D sculptural objects distributed around the stage
+    const torusKnotGeo = new THREE.TorusKnotGeometry(1.55, 0.38, 130, 22);
+    const torusKnotMat = new THREE.MeshStandardMaterial({
+      color: 0xff4d6d,
+      emissive: 0x590d22,
+      roughness: 0.22,
+      metalness: 0.72
+    });
+    const torusKnot = new THREE.Mesh(torusKnotGeo, torusKnotMat);
+    torusKnot.position.set(4.5, 1.4, -1.8);
+    group.add(torusKnot);
+
+    const wireCageGeo = new THREE.IcosahedronGeometry(2.6, 1);
+    const wireCageMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
       wireframe: true,
       transparent: true,
-      opacity: 0.24
+      opacity: 0.32
     });
-    const cageMesh = new THREE.Mesh(cageGeo, cageMat);
-    cageMesh.position.set(3.4, 0.3, -0.5);
-    group.add(cageMesh);
+    const wireCage = new THREE.Mesh(wireCageGeo, wireCageMat);
+    wireCage.position.set(4.5, 1.4, -1.8);
+    group.add(wireCage);
 
-    const orbGeo = new THREE.OctahedronGeometry(0.75, 0);
-    const orbMat = new THREE.MeshStandardMaterial({
+    const crystalGeo = new THREE.OctahedronGeometry(0.95, 0);
+    const crystalMat = new THREE.MeshStandardMaterial({
       color: 0x10b981,
-      emissive: 0x063b29,
-      roughness: 0.2,
+      emissive: 0x064e3b,
+      roughness: 0.18,
       metalness: 0.8
     });
-    const orbMesh = new THREE.Mesh(orbGeo, orbMat);
-    orbMesh.position.set(-4.6, 2.3, -2.5);
-    group.add(orbMesh);
+    const crystal = new THREE.Mesh(crystalGeo, crystalMat);
+    crystal.position.set(-5.2, 2.5, -2.0);
+    group.add(crystal);
 
-    const coralRingGeo = new THREE.TorusGeometry(0.95, 0.14, 16, 48);
-    const coralRingMat = new THREE.MeshStandardMaterial({
-      color: 0xff5e3a,
-      emissive: 0x4d1508,
-      roughness: 0.3,
-      metalness: 0.65
+    const ringGeo = new THREE.TorusGeometry(1.15, 0.16, 18, 54);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0x78350f,
+      roughness: 0.25,
+      metalness: 0.72
     });
-    const coralRing = new THREE.Mesh(coralRingGeo, coralRingMat);
-    coralRing.position.set(0.2, -2.8, -1.8);
-    group.add(coralRing);
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.set(-3.4, -3.1, -1.4);
+    group.add(ringMesh);
 
-    // Colorful cinema dust/ember particle field
-    const particleCount = 190;
+    const gemGeo = new THREE.DodecahedronGeometry(0.85, 0);
+    const gemMat = new THREE.MeshStandardMaterial({
+      color: 0xd946ef,
+      emissive: 0x581c87,
+      roughness: 0.2,
+      metalness: 0.75
+    });
+    const gemMesh = new THREE.Mesh(gemGeo, gemMat);
+    gemMesh.position.set(0.6, 3.4, -2.6);
+    group.add(gemMesh);
+
+    // Colorful 3D floating particle galaxy
+    const particleCount = 260;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const palette = [
-      new THREE.Color(0xe50914),
-      new THREE.Color(0xf59e0b),
+      new THREE.Color(0xff3b5c),
+      new THREE.Color(0xfbbf24),
       new THREE.Color(0x10b981),
-      new THREE.Color(0xff5e3a),
-      new THREE.Color(0xf43f5e)
+      new THREE.Color(0xff6b35),
+      new THREE.Color(0xe879f9),
+      new THREE.Color(0x2dd4bf)
     ];
 
     for (let i = 0; i < particleCount; i += 1) {
-      positions[i * 3] = (Math.random() - 0.5) * 24;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      positions[i * 3] = (Math.random() - 0.5) * 26;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2;
 
       const c = palette[i % palette.length];
@@ -129,10 +143,10 @@ export default function CinemaStage3D() {
     particlesGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
     const particlesMat = new THREE.PointsMaterial({
-      size: 0.085,
+      size: 0.105,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.9
     });
     const particles = new THREE.Points(particlesGeo, particlesMat);
     scene.add(particles);
@@ -161,22 +175,25 @@ export default function CinemaStage3D() {
       frameId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      primaryMesh.rotation.x = t * 0.22;
-      primaryMesh.rotation.y = t * 0.34;
-      cageMesh.rotation.x = -t * 0.14;
-      cageMesh.rotation.y = -t * 0.2;
+      torusKnot.rotation.x = t * 0.25;
+      torusKnot.rotation.y = t * 0.36;
+      wireCage.rotation.x = -t * 0.15;
+      wireCage.rotation.y = -t * 0.22;
 
-      orbMesh.rotation.y = t * 0.6;
-      orbMesh.position.y = 2.3 + Math.sin(t * 1.3) * 0.35;
+      crystal.rotation.y = t * 0.65;
+      crystal.position.y = 2.5 + Math.sin(t * 1.4) * 0.38;
 
-      coralRing.rotation.x = t * 0.45;
-      coralRing.rotation.z = t * 0.3;
+      ringMesh.rotation.x = t * 0.5;
+      ringMesh.rotation.z = t * 0.32;
 
-      particles.rotation.y = t * 0.03;
+      gemMesh.rotation.x = t * 0.4;
+      gemMesh.rotation.y = -t * 0.5;
+      gemMesh.position.y = 3.4 + Math.cos(t * 1.1) * 0.3;
 
-      // Smooth mouse parallax
-      group.rotation.y += (pointer.x * 0.18 - group.rotation.y) * 0.04;
-      group.rotation.x += (pointer.y * 0.12 - group.rotation.x) * 0.04;
+      particles.rotation.y = t * 0.035;
+
+      group.rotation.y += (pointer.x * 0.22 - group.rotation.y) * 0.045;
+      group.rotation.x += (pointer.y * 0.14 - group.rotation.x) * 0.045;
 
       renderer.render(scene, camera);
     };
@@ -186,14 +203,16 @@ export default function CinemaStage3D() {
       cancelAnimationFrame(frameId);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
-      primaryGeo.dispose();
-      primaryMat.dispose();
-      cageGeo.dispose();
-      cageMat.dispose();
-      orbGeo.dispose();
-      orbMat.dispose();
-      coralRingGeo.dispose();
-      coralRingMat.dispose();
+      torusKnotGeo.dispose();
+      torusKnotMat.dispose();
+      wireCageGeo.dispose();
+      wireCageMat.dispose();
+      crystalGeo.dispose();
+      crystalMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      gemGeo.dispose();
+      gemMat.dispose();
       particlesGeo.dispose();
       particlesMat.dispose();
       renderer.dispose();
