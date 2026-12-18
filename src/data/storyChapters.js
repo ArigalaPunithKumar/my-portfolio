@@ -1,6 +1,6 @@
 /**
  * Visual poster palettes and narrative episode metadata mapped cleanly
- * onto the portfolio's editable /portfolio-data.json entries.
+ * onto the portfolio's latest portfolio-data.json entries.
  */
 
 export const VIEWER_PROFILES = [
@@ -10,7 +10,7 @@ export const VIEWER_PROFILES = [
     subtitle: "Fast-track highlights, impact & resume",
     color: "#E50914",
     accent: "#FF5E3A",
-    bannerNote: "Curated for Hiring Teams — Production Impact, 8.8 CGPA & Ready-to-Ship Skills"
+    bannerNote: "Curated for Hiring Teams — 8.9 CGPA, 4 Shipped Productions & Ready-to-Deploy Skills"
   },
   {
     id: "engineer",
@@ -26,44 +26,14 @@ export const VIEWER_PROFILES = [
     subtitle: "Full origin story & creative experience",
     color: "#10B981",
     accent: "#34D399",
-    bannerNote: "Director's Cut — Every Season from Chittoor to Full-Stack Engineering"
+    bannerNote: "Director's Cut — Every Season from Chittoor to Bengaluru Software Engineering"
   }
 ];
 
 export const PROJECT_THEMES = {
-  "Brain Tumor Detection": {
-    posterKey: "brain-tumor",
-    match: "99% Match",
-    rating: "AI • 4K",
-    runtime: "2 Episodes",
-    palette: {
-      primary: "#E50914",
-      secondary: "#FF5E3A",
-      highlight: "#FBBF24",
-      surface: "linear-gradient(135deg, #2a080d 0%, #581219 45%, #16090b 100%)"
-    },
-    storyHook:
-      "When milliseconds and millimeter precision matter in medical diagnostics, raw MRI scans alone aren't enough. This system transforms noisy radiological imagery into clear, localized tumor classifications.",
-    episodes: [
-      {
-        ep: "E01",
-        title: "Signal Through the Noise",
-        duration: "Preprocessing & Segmentation",
-        description:
-          "Built multi-stage MRI enhancement and segmentation workflows to isolate suspicious cranial regions before neural inference."
-      },
-      {
-        ep: "E02",
-        title: "Neural Vision",
-        duration: "CNN Classification",
-        description:
-          "Trained and tuned Convolutional Neural Network pipelines across TensorFlow and PyTorch to elevate classification reliability."
-      }
-    ]
-  },
-  "Campus Bridge": {
+  "Campus Bridge LMS": {
     posterKey: "campus-bridge",
-    match: "98% Match",
+    match: "99% Match",
     rating: "FULL STACK",
     runtime: "2 Episodes",
     palette: {
@@ -73,21 +43,111 @@ export const PROJECT_THEMES = {
       surface: "linear-gradient(135deg, #1f1605 0%, #3d2807 45%, #0b1c15 100%)"
     },
     storyHook:
-      "Academic learning breaks when coursework, attendance, and live coding live in disconnected tabs. Campus Bridge unites students, faculty, and administrators inside one responsive engineering studio.",
+      "Academic learning breaks when coursework, attendance, and resources live in disconnected tabs. Campus Bridge LMS unites students, faculty, and administrators inside one maintainable full-stack workflow.",
     episodes: [
       {
         ep: "E01",
         title: "Three Perspectives, One Roof",
-        duration: "Role-Based Dashboards",
+        duration: "Role-Based Access",
         description:
-          "Architected tailored views for students, faculty, and admins covering assignments, attendance tracking, and performance analytics."
+          "Designed around clean role separation for students, faculty, and administrators across academic workflows."
       },
       {
         ep: "E02",
-        title: "Compile in Real Time",
-        duration: "Live Coding Engine",
+        title: "Built to Scale",
+        duration: "React + Node + MySQL",
         description:
-          "Integrated in-browser code execution workflows directly into academic programming modules backed by Node.js and MySQL."
+          "Organized course resources and maintainable full-stack services deployed live on Vercel."
+      }
+    ]
+  },
+  "Brain Tumor Classification": {
+    posterKey: "brain-tumor",
+    match: "98% Match",
+    rating: "AI • 4K",
+    runtime: "2 Episodes",
+    palette: {
+      primary: "#E50914",
+      secondary: "#FF5E3A",
+      highlight: "#FBBF24",
+      surface: "linear-gradient(135deg, #2a080d 0%, #581219 45%, #16090b 100%)"
+    },
+    storyHook:
+      "When millimeter precision matters in medical diagnostics, raw MRI scans need structured enhancement and rigorous model evaluation. This research pipeline transforms radiological imagery into reliable classifications.",
+    episodes: [
+      {
+        ep: "E01",
+        title: "Signal Through the Noise",
+        duration: "MRI Preprocessing",
+        description:
+          "Built a documented image-enhancement and preprocessing workflow to prepare brain MRI scans for neural analysis."
+      },
+      {
+        ep: "E02",
+        title: "Precision Under Scrutiny",
+        duration: "Evaluation Matrix",
+        description:
+          "Evaluated deep learning classification models across accuracy, precision, recall, and F1-score metrics."
+      }
+    ]
+  },
+  "Online Food Delivery": {
+    posterKey: "food-delivery",
+    match: "97% Match",
+    rating: "WEB APP",
+    runtime: "2 Episodes",
+    palette: {
+      primary: "#FF5E3A",
+      secondary: "#FBBF24",
+      highlight: "#F43F5E",
+      surface: "linear-gradient(135deg, #2a1008 0%, #4a1c0c 45%, #190d0a 100%)"
+    },
+    storyHook:
+      "Ordering food online demands instant visual clarity and reliable backend order state. This application separates responsive storefront browsing from structured Node.js and MySQL services.",
+    episodes: [
+      {
+        ep: "E01",
+        title: "Menu in Motion",
+        duration: "Frontend Experience",
+        description:
+          "Crafted clear browsing flows for discovering dishes, managing carts, and placing orders smoothly."
+      },
+      {
+        ep: "E02",
+        title: "Service Separation",
+        duration: "Node.js + MySQL",
+        description:
+          "Decoupled frontend UI from backend services with deployment and long-term maintainability in mind."
+      }
+    ]
+  },
+  "Travel Application": {
+    posterKey: "travel-app",
+    match: "96% Match",
+    rating: "FRONTEND",
+    runtime: "2 Episodes",
+    palette: {
+      primary: "#10B981",
+      secondary: "#F43F5E",
+      highlight: "#FBBF24",
+      surface: "linear-gradient(135deg, #062118 0%, #10382a 45%, #1a0c14 100%)"
+    },
+    storyHook:
+      "Great travel tools feel effortless before the trip even begins. This web experience brings destination discovery and trip organization together inside a responsive, intuitive interface.",
+    episodes: [
+      {
+        ep: "E01",
+        title: "Mapped for Discovery",
+        duration: "Clear Navigation",
+        description:
+          "Structured destination browsing and travel-planning details with clean visual hierarchy."
+      },
+      {
+        ep: "E02",
+        title: "Responsive Horizons",
+        duration: "Deployed on Vercel",
+        description:
+          "Engineered fluid CSS layouts and JavaScript interactivity tailored across desktop and mobile viewports."
       }
     ]
   }
@@ -110,13 +170,13 @@ export const SKILL_CARD_PALETTES = [
     accent: "#10B981",
     glow: "rgba(16, 185, 129, 0.36)",
     gradient: "linear-gradient(145deg, #06251b 0%, #091410 100%)",
-    tagline: "Data & Craftsmanship"
+    tagline: "Data & APIs"
   },
   {
     accent: "#F43F5E",
     glow: "rgba(244, 63, 94, 0.38)",
     gradient: "linear-gradient(145deg, #2d0914 0%, #15080d 100%)",
-    tagline: "Velocity & Teamwork"
+    tagline: "Engineering Foundations"
   }
 ];
 
@@ -131,9 +191,9 @@ export const CERT_BADGE_COLORS = [
 export const SEASON_THEMES = [
   {
     season: "Season 03",
-    badge: "SERIES FINALE • COMPLETED",
+    badge: "SERIES FINALE • GRADUATE",
     color: "#E50914",
-    synopsis: "Deepened Computer Science fundamentals, full-stack web architecture, and AI research while graduating with an 8.8 CGPA."
+    synopsis: "Deepened Computer Science fundamentals, full-stack web architecture, and AI research while graduating with an 8.9 CGPA."
   },
   {
     season: "Season 02",
@@ -145,6 +205,6 @@ export const SEASON_THEMES = [
     season: "Season 01",
     badge: "PILOT EPISODE",
     color: "#10B981",
-    synopsis: "Achieved a 98% academic milestone in Chittoor, sparking an enduring curiosity for problem-solving and computing."
+    synopsis: "Achieved a 98% academic milestone, sparking an enduring curiosity for problem-solving and software engineering."
   }
 ];

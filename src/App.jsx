@@ -20,6 +20,7 @@ import {
   TbFlame,
   TbUsers
 } from "react-icons/tb";
+import portfolioData from "./portfolio-data.json";
 import CinemaStage3D from "./components/CinemaStage3D";
 import ProfileGate from "./components/ProfileGate";
 import TiltPosterCard from "./components/TiltPosterCard";
@@ -43,7 +44,8 @@ function getContactIcon(href) {
 }
 
 export default function App() {
-  const [portfolio, setPortfolio] = useState(null);
+  const [portfolio, setPortfolio] = useState(portfolioData);
+  const [leetcodeCount, setLeetcodeCount] = useState(null);
   const [activeSection, setActiveSection] = useState("home");
   const [projectFilter, setProjectFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
@@ -69,17 +71,33 @@ export default function App() {
   const certRowRef = useRef(null);
 
   useEffect(() => {
-    async function loadPortfolio() {
-      try {
-        const res = await fetch("/portfolio-data.json");
-        const data = await res.json();
-        setPortfolio(data);
-        document.title = `${data.identity.name} | PKFLIX Portfolio`;
-      } catch (err) {
-        console.error("Failed to load portfolio data:", err);
-      }
-    }
-    loadPortfolio();
+    document.title = `${portfolioData.identity.name} | PKFLIX Portfolio`;
+    const controller = new AbortController();
+
+    fetch("/portfolio-data.json", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.identity?.name) {
+          setPortfolio(data);
+        }
+      })
+      .catch(() => {});
+
+    fetch("https://alfa-leetcode-api.onrender.com/arigalapunith0081/solved", {
+      signal: controller.signal
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const candidates = [data.solvedProblem, data.totalSolved, data.solved, data.total_solved];
+        const found = candidates.find(
+          (val) => Number.isFinite(Number(val)) && val !== null && val !== ""
+        );
+        if (found !== undefined) setLeetcodeCount(Number(found));
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -150,12 +168,15 @@ export default function App() {
       });
 
       gsap.utils.toArray(".stat-number").forEach((el) => {
-        const target = parseFloat(el.dataset.target || "0");
-        const isDecimal = String(el.dataset.target).includes(".");
+        const raw = el.dataset.target;
+        if (!raw || raw === "—") return;
+        const target = parseFloat(raw);
+        if (!Number.isFinite(target)) return;
+        const isDecimal = String(raw).includes(".");
         const counter = { val: 0 };
         gsap.to(counter, {
           val: target,
-          duration: 1.4,
+          duration: 1.35,
           ease: "power2.out",
           onUpdate: () => {
             el.textContent = isDecimal
@@ -167,7 +188,14 @@ export default function App() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [portfolio, showGate]);
+  }, [portfolio, showGate, leetcodeCount]);
+
+  const navItems = useMemo(() => {
+    if (!portfolio?.navigation) return [];
+    return portfolio.navigation.filter(
+      (item) => item.href !== "#experience" || Boolean(portfolio.experience)
+    );
+  }, [portfolio]);
 
   const projectCategories = useMemo(() => {
     if (!portfolio) return ["All"];
@@ -198,20 +226,8 @@ export default function App() {
     });
   };
 
-  if (!portfolio) {
-    return (
-      <div className="cinema-loader">
-        <div className="loader-n-bar" />
-        <span className="brand-wordmark">
-          PK<span className="brand-dot">FLIX</span>
-        </span>
-      </div>
-    );
-  }
-
   const {
     identity,
-    navigation,
     hero,
     profile,
     skills,
@@ -223,6 +239,7 @@ export default function App() {
 
   const currentViewer = activeProfile || VIEWER_PROFILES[0];
   const featuredProject = projects.items[0];
+  const statColors = ["#E50914", "#F59E0B", "#10B981"];
 
   return (
     <div ref={rootRef} className="app-shell">
@@ -245,7 +262,7 @@ export default function App() {
               <a href="#home" className={activeSection === "home" ? "active" : ""}>
                 Home
               </a>
-              {navigation.map((item) => (
+              {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
@@ -311,11 +328,11 @@ export default function App() {
                   sequence={[
                     identity.role,
                     1800,
-                    identity.shortRole,
+                    "Full-Stack Web Architect",
                     1800,
                     "AI & Medical Imaging Builder",
                     1800,
-                    "Problem Solver • 50+ LeetCode",
+                    "Java • Python • React • Node.js",
                     1800
                   ]}
                   wrapper="span"
@@ -328,7 +345,7 @@ export default function App() {
                 <span className="match-score">99% Match</span>
                 <span className="meta-year">2026</span>
                 <span className="meta-box">B.TECH CSE</span>
-                <span className="meta-box">8.8 CGPA</span>
+                <span className="meta-box">8.9 CGPA</span>
                 <span className="meta-box">4K HDR</span>
               </div>
 
@@ -357,23 +374,40 @@ export default function App() {
 
               <div className="hero-stagger hero-telemetry-bar">
                 {hero.stats.map((stat, idx) => {
-                  const colors = ["#E50914", "#F59E0B", "#10B981"];
+                  const isDynamicLeetcode = stat.dynamic === "leetcode";
+                  const resolvedValue = isDynamicLeetcode
+                    ? leetcodeCount ?? 50
+                    : stat.value;
+                  const resolvedSuffix = isDynamicLeetcode ? "+" : stat.suffix;
+
                   return (
                     <div
                       className="telemetry-stat"
                       key={stat.label}
-                      style={{ "--stat-accent": colors[idx % colors.length] }}
+                      style={{ "--stat-accent": statColors[idx % statColors.length] }}
                     >
                       <div className="telemetry-value">
-                        <span className="stat-number" data-target={stat.value}>
-                          {stat.value}
+                        <span className="stat-number" data-target={resolvedValue}>
+                          {resolvedValue}
                         </span>
-                        <span>{stat.suffix}</span>
+                        <span>{resolvedSuffix}</span>
                       </div>
                       <div className="telemetry-label">{stat.label}</div>
                     </div>
                   );
                 })}
+
+                <div
+                  className="telemetry-stat"
+                  style={{ "--stat-accent": statColors[2] }}
+                >
+                  <div className="telemetry-value">
+                    <span className="stat-number" data-target={projects.items.length}>
+                      {projects.items.length}
+                    </span>
+                  </div>
+                  <div className="telemetry-label">Featured Originals</div>
+                </div>
               </div>
             </div>
           </div>
@@ -506,7 +540,15 @@ export default function App() {
               </div>
 
               <div className="story-feature-visual">
-                <img src={hero.visualUrl} alt={hero.visualAlt} className="story-artwork-img" />
+                <img
+                  src={hero.visualUrl || identity.profileImage}
+                  alt={hero.visualAlt || identity.name}
+                  className="story-artwork-img"
+                />
+                <div className="story-visual-caption">
+                  <span className="caption-dot" />
+                  <span>{hero.visualLabel || "Creator Spotlight"}</span>
+                </div>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { TbPlayerPlayFilled, TbInfoCircle, TbSparkles } from "react-icons/tb";
+import { TbPlayerPlayFilled, TbInfoCircle, TbSparkles, TbBrandGithub, TbExternalLink } from "react-icons/tb";
 import PosterArtwork from "./PosterArtwork";
 import { PROJECT_THEMES } from "../data/storyChapters";
 
@@ -109,6 +109,35 @@ export default function TiltPosterCard({ project, onInspect }) {
             <TbPlayerPlayFilled size={15} />
             <span>Watch Case Study</span>
           </button>
+
+          {project.demoUrl && (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="poster-info-btn"
+              title="Open Live Demo"
+              aria-label={`Live demo for ${project.title}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <TbExternalLink size={18} />
+            </a>
+          )}
+
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="poster-info-btn"
+              title="View Source Code on GitHub"
+              aria-label={`GitHub repository for ${project.title}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <TbBrandGithub size={18} />
+            </a>
+          )}
+
           <button
             type="button"
             className="poster-info-btn"

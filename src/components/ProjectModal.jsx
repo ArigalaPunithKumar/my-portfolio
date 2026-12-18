@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
-import { TbX, TbPlayerPlayFilled, TbCheck, TbSparkles } from "react-icons/tb";
+import { TbX, TbPlayerPlayFilled, TbCheck, TbSparkles, TbBrandGithub, TbExternalLink } from "react-icons/tb";
 import PosterArtwork from "./PosterArtwork";
 import { PROJECT_THEMES } from "../data/storyChapters";
 
@@ -78,6 +78,33 @@ export default function ProjectModal({ project, onClose }) {
               <span className="meta-box">{project.tag}</span>
               <span className="meta-box">4K Architecture</span>
             </div>
+
+            {(project.demoUrl || project.repoUrl) && (
+              <div className="modal-hero-links">
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="modal-action-primary"
+                  >
+                    <TbExternalLink size={17} />
+                    <span>Launch Live Demo</span>
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="modal-action-secondary"
+                  >
+                    <TbBrandGithub size={17} />
+                    <span>Source Code</span>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
